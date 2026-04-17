@@ -615,9 +615,10 @@ class App(tk.Tk):
                     try: start_dt=parse_dt(e["start"])
                     except: continue
                     delta=(start_dt-now).total_seconds()/60
+                    poll_window = self.config_data["poll_interval_seconds"] / 60
                     for am in self.config_data["alert_minutes_before"]:
                         key=(e["title"],e["start"],am)
-                        if abs(delta-am)<=0.5 and key not in self.fired:
+                        if am >= delta >= am - poll_window and key not in self.fired:
                             self.fired.add(key)
                             log.info(f"ALERT — '{e['title']}' in {am} min")
                             EVENT_QUEUE.put(("alert",e["title"],am))
