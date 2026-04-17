@@ -606,26 +606,43 @@ class App(tk.Tk):
         self.after(10000, self._update_remote_label)
 
     def _loop(self):
+        # Precise scheduler: instead of checking on every poll if it's "close enough",
+        # we calculate the exact seconds until each alert and schedule a one-shot timer.
+        # This fires at the precise moment regardless of poll interval.
         while not self._stop_evt.is_set():
             try:
                 evts = get_google_events(self.config_data)
                 self.events_cache = evts
                 now = datetime.datetime.now(datetime.timezone.utc)
                 for e in evts:
-                    try: start_dt=parse_dt(e["start"])
+                    try: start_dt = parse_dt(e["start"])
                     except: continue
-                    delta=(start_dt-now).total_seconds()/60
-                    poll_window = self.config_data["poll_interval_seconds"] / 60
                     for am in self.config_data["alert_minutes_before"]:
-                        key=(e["title"],e["start"],am)
-                        if am >= delta >= am - poll_window and key not in self.fired:
+                        key = (e["title"], e["start"], am)
+                        if key in self.fired:
+                            continue
+                        # Exact seconds until this alert should fire
+                        alert_at = start_dt - datetime.timedelta(minutes=am)
+                        seconds_until = (alert_at - now).total_seconds()
+                        if seconds_until < 0:
+                            # Already passed — skip
                             self.fired.add(key)
-                            log.info(f"ALERT — '{e['title']}' in {am} min")
-                            EVENT_QUEUE.put(("alert",e["title"],am))
-                            threading.Thread(target=lambda: play_sound(
-                                self.config_data["sound_file"],
-                                self.config_data["volume"],
-                                self.config_data["repeat_sound"]), daemon=True).start()
+                            continue
+                        # Schedule precise timer (fires even mid-poll)
+                        self.fired.add(key)
+                        title = e["title"]
+                        def _fire(t=title, a=am, k=key):
+                            if not self.running:
+                                return
+                            log.info(f"ALERT — '{t}' starting" + (f" in {a} min" if a > 0 else " now"))
+                            EVENT_QUEUE.put(("alert", t, a if a > 0 else "now"))
+                            play_sound(self.config_data["sound_file"],
+                                       self.config_data["volume"],
+                                       self.config_data["repeat_sound"])
+                        timer = threading.Timer(seconds_until, _fire)
+                        timer.daemon = True
+                        timer.start()
+                        log.info(f"Scheduled alert for '{e['title']}' in {seconds_until:.0f}s")
             except Exception as ex:
                 log.error(f"Error: {ex}")
             self._stop_evt.wait(self.config_data["poll_interval_seconds"])
