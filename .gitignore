@@ -1,0 +1,22 @@
+# Credenciais e tokens — NUNCA commitar
+credentials_google.json
+credentials_outlook.json
+token_google.json
+token_outlook.json
+
+# Logs
+*.log
+
+# Build artifacts
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db

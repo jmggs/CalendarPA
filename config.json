@@ -1,0 +1,13 @@
+{
+  "provider": "google",
+  "alert_minutes_before": [10, 5, 1],
+  "sound_file": "alert.wav",
+  "volume": 100,
+  "repeat_sound": 3,
+  "poll_interval_seconds": 30,
+  "calendar_ids": ["primary"],
+  "tts_enabled": false,
+  "tts_language": "pt",
+  "remote_port": 8765,
+  "remote_enabled": true
+}

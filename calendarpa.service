@@ -1,0 +1,13 @@
+[Unit]
+Description=CalendarPA Alert
+After=network.target graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 CAMINHO_COMPLETO/calendar_pa_gui.py
+WorkingDirectory=CAMINHO_COMPLETO
+Restart=always
+User=SEU_UTILIZADOR
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=graphical-session.target
