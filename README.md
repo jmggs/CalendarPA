@@ -3,6 +3,8 @@
 Monitoriza o Google Calendar e dispara sons no computador ligado a um sistema de PA (Public Address).  
 Interface gráfica com painel de controlo remoto via HTTP.
 
+<img width="329" height="245" alt="image" src="https://github.com/user-attachments/assets/aaa2baad-a4a6-4cd2-addc-8e638c9dfa5a" />
+
 ## Compatibilidade
 
 | Sistema | Suportado |
